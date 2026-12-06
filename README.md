@@ -2,7 +2,7 @@
 
 ![Website CRM dashboard in Demo Mode with fictional sample data](docs/screenshots/dashboard.png)
 
-**Live demo:** _not published yet. The link will be added here once the demo is deployed._
+**Live demo:** [website-crm-community.pages.dev](https://website-crm-community.pages.dev/)
 The demo needs no sign-up. All data in it is fictional and stays in your own browser.
 
 A single-owner CRM for freelance web developers and small web studios. It tracks the whole path from a cold lead to a

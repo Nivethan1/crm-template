@@ -20,7 +20,11 @@ Upload `dist/` to your host. For Cloudflare Pages:
   - build command: `npm run build`
   - output directory: `dist`
   - environment variables: none
-- **Direct upload**: `npx wrangler pages deploy dist --project-name <your-project>`
+- **Direct upload**:
+  1. Create the project once: `npx wrangler pages project create <your-project> --production-branch main --force`.
+     Recent Wrangler 4 versions try to hand Pages commands over to Workers; `--force` creates a classic Pages
+     project, which honours `_headers` and `_redirects`.
+  2. Deploy: `npx wrangler pages deploy dist --project-name <your-project> --branch main`
 
 The files in `public/` are copied into `dist/`:
 
