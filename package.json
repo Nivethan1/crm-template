@@ -1,5 +1,5 @@
 {
-  "name": "website-crm-community",
+  "name": "crm-template",
   "private": true,
   "license": "MIT",
   "version": "0.1.0",
@@ -47,5 +47,5 @@
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
-  "description": "Website CRM — Community Edition: a single-owner CRM for freelance web developers (demo mode runs entirely in the browser)."
+  "description": "CRM Template: a single-owner CRM you can fork and adapt, set up for freelance web developers (demo mode runs entirely in the browser)."
 }

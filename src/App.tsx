@@ -26,7 +26,7 @@ export default function App() {
       <div className="flex h-full items-center justify-center p-6">
         <div className="max-w-sm text-center">
           <h1 className="text-lg font-semibold">Not authorized</h1>
-          <p className="mt-2 text-sm text-zinc-500">This account is not the registered owner of this Website CRM. Access to business data is blocked by the database.</p>
+          <p className="mt-2 text-sm text-zinc-500">This account is not the registered owner of this CRM. Access to business data is blocked by the database.</p>
           <Button className="mt-4" onClick={signOut}>Sign out</Button>
         </div>
       </div>

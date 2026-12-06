@@ -1,6 +1,6 @@
 # Architecture
 
-Website CRM is a static single-page app. It has no custom backend server. Data lives in one of two places:
+CRM Template is a static single-page app. It has no custom backend server. Data lives in one of two places:
 
 - **Demo Mode** (the default): the browser's `localStorage`. No account and no network calls.
 - **Your own Supabase project** (optional): Postgres + Auth + Storage. Authorization is enforced by Row Level Security.

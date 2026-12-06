@@ -212,14 +212,14 @@ export function Layout({ children }: { children: ReactNode }) {
       <aside className={cn('no-print hidden shrink-0 flex-col border-r border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 md:flex', collapsed ? 'w-14' : 'w-56')}>
         <div className="flex h-12 items-center gap-2 px-3">
           <img src="/favicon.svg" className="h-6 w-6" alt="" />
-          {!collapsed && <span className="truncate text-sm font-semibold">{settings.business_name || 'Website CRM'}</span>}
+          {!collapsed && <span className="truncate text-sm font-semibold">{settings.business_name || 'CRM Template'}</span>}
         </div>
         {nav}
         <div className="mt-auto p-2">
           <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => setCollapsed(!collapsed)}>{collapsed ? <PanelLeft className="h-4 w-4" /> : <><PanelLeftClose className="h-4 w-4" />Collapse</>}</Button>
         </div>
       </aside>
-      {mobileNav && <div className="fixed inset-0 z-40 bg-black/30 md:hidden" onClick={() => setMobileNav(false)}><div className="h-full w-60 bg-zinc-50 dark:bg-zinc-950" onClick={(e) => e.stopPropagation()}><div className="px-4 py-3 text-sm font-semibold">Website CRM</div>{nav}</div></div>}
+      {mobileNav && <div className="fixed inset-0 z-40 bg-black/30 md:hidden" onClick={() => setMobileNav(false)}><div className="h-full w-60 bg-zinc-50 dark:bg-zinc-950" onClick={(e) => e.stopPropagation()}><div className="px-4 py-3 text-sm font-semibold">CRM Template</div>{nav}</div></div>}
       <div className="flex min-w-0 flex-1 flex-col">
         {MODE === 'local' && <DemoBanner />}
         <header className="no-print flex h-12 shrink-0 items-center gap-2 border-b border-zinc-200 bg-white px-3 dark:border-zinc-800 dark:bg-zinc-950">

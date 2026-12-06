@@ -9,8 +9,8 @@
 ## 1. Run the demo locally (no account needed)
 
 ```bash
-git clone <your fork or this repository>
-cd website-crm-community
+git clone <your copy of this template>
+cd crm-template
 npm ci
 npm run dev
 ```

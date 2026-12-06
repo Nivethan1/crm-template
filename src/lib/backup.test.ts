@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { parseBackup, backupSummary } from './backup'
 
 const T = ['settings', 'leads', 'clients'] as const
-const file = (tables: unknown) => JSON.stringify({ format: 'website-crm-backup', version: 1, exported_at: '2026-12-06T12:00:00Z', tables })
+const file = (tables: unknown) => JSON.stringify({ format: 'crm-backup', version: 1, exported_at: '2026-12-06T12:00:00Z', tables })
 
 describe('backup file validation', () => {
   it('accepts an export and counts rows; missing tables count as 0', () => {
@@ -16,8 +16,8 @@ describe('backup file validation', () => {
   })
   it('rejects other files, bad JSON, non-list tables and rows without an id', () => {
     expect(() => parseBackup('not json', T)).toThrow(/not valid JSON/)
-    expect(() => parseBackup(JSON.stringify({ tables: {} }), T)).toThrow(/Not a Website CRM backup/)
-    expect(() => parseBackup(file([]), T)).toThrow(/Not a Website CRM backup/)
+    expect(() => parseBackup(JSON.stringify({ tables: {} }), T)).toThrow(/Not a CRM backup/)
+    expect(() => parseBackup(file([]), T)).toThrow(/Not a CRM backup/)
     expect(() => parseBackup(file({ leads: { id: 'x' } }), T)).toThrow(/not a list/)
     expect(() => parseBackup(file({ leads: [{ business_name: 'Example' }] }), T)).toThrow(/without an id/)
     expect(() => parseBackup(file({ leads: [null] }), T)).toThrow(/without an id/)

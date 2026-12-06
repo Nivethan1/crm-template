@@ -96,7 +96,7 @@ export default function Dashboard() {
         <div className="flex gap-2"><Button variant="outline" onClick={() => nav('/outreach')}>Start calling</Button><Button onClick={() => nav('/leads')}>Leads</Button></div>
       </div>
       {empty && (
-        <Empty title="Welcome to Website CRM" action={<div className="flex gap-2"><Button onClick={() => nav('/leads')}>Import or add leads</Button><Button variant="outline" onClick={() => nav('/settings')}>Business settings</Button>{MODE === 'local' && <Button variant="ghost" onClick={async () => { resetDemoData(); await qc.invalidateQueries() }}>Load demo data</Button>}</div>}>
+        <Empty title="Welcome to your CRM" action={<div className="flex gap-2"><Button onClick={() => nav('/leads')}>Import or add leads</Button><Button variant="outline" onClick={() => nav('/settings')}>Business settings</Button>{MODE === 'local' && <Button variant="ghost" onClick={async () => { resetDemoData(); await qc.invalidateQueries() }}>Load demo data</Button>}</div>}>
           Everything on this dashboard is calculated from your real records. Start by importing your prospect spreadsheet.
         </Empty>
       )}

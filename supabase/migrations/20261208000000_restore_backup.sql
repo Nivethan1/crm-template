@@ -1,4 +1,4 @@
--- Restore a Website CRM JSON backup (Settings → Data & backup → "Full JSON export") into the cloud database.
+-- Restore a CRM JSON backup (Settings → Data & backup → "Full JSON export") into the cloud database.
 --
 -- Safety:
 --   * All or nothing: runs in one transaction; any bad row rolls the whole restore back.
@@ -26,8 +26,8 @@ begin
   if not public.is_owner() then
     raise exception 'Only the owner (signed in with the two-factor code) can restore a backup.';
   end if;
-  if p is null or p->>'format' is distinct from 'website-crm-backup' or jsonb_typeof(p->'tables') is distinct from 'object' then
-    raise exception 'Not a Website CRM backup file.';
+  if p is null or p->>'format' is distinct from 'crm-backup' or jsonb_typeof(p->'tables') is distinct from 'object' then
+    raise exception 'Not a CRM backup file.';
   end if;
 
   -- The cloud database must be empty (apart from settings).

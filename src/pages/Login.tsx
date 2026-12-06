@@ -30,7 +30,7 @@ export function Login() {
       <div className="w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         <div className="mb-5 flex items-center gap-2">
           <img src="/favicon.svg" className="h-7 w-7" alt="" />
-          <div><div className="font-semibold">Website CRM</div><div className="text-xs text-zinc-500">Private — owner access only</div></div>
+          <div><div className="font-semibold">CRM Template</div><div className="text-xs text-zinc-500">Private — owner access only</div></div>
         </div>
         <form onSubmit={signIn} className="space-y-3">
           <Field label="Email"><Input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>

@@ -91,7 +91,7 @@ export function RestoreBackup() {
             <Button variant="outline" disabled={busy || (cloud && existing.isLoading)} onClick={() => fileRef.current?.click()}>
               <FileUp aria-hidden className="h-4 w-4" /> Step 1: Choose backup file
             </Button>
-            <p className="mt-1 text-xs text-zinc-500">The file is named like <code>website-crm-backup-2026-12-06.json</code>.</p>
+            <p className="mt-1 text-xs text-zinc-500">The file is named like <code>crm-backup-2026-12-06.json</code>.</p>
           </div>
         )}
 

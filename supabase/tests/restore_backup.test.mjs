@@ -66,7 +66,7 @@ insert into generated_content (kind, content, lead_id) values ('email', 'Hello',
 `)
 const dumpSql = `select jsonb_build_object(${TABLES.map((t) => `'${t}', (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]') from public.${t} x)`).join(', ')}) as d`
 const exported = (await A.query(dumpSql)).rows[0].d
-const backup = { format: 'website-crm-backup', version: 1, exported_at: new Date().toISOString(), tables: exported }
+const backup = { format: 'crm-backup', version: 1, exported_at: new Date().toISOString(), tables: exported }
 const total = TABLES.reduce((a, t) => a + exported[t].length, 0)
 check('source has rows in every table', TABLES.every((t) => exported[t].length > 0), `(${total} rows)`)
 
@@ -85,7 +85,7 @@ r = await restore(B, backup); check('non-owner is refused', !r.ok && /owner/.tes
 await B.exec('reset role;')
 r = await B.query("select has_function_privilege('anon', 'public.restore_backup(jsonb)', 'execute') as x"); check('anon cannot execute', r.rows[0].x === false)
 await B.exec(as(OWNER, 'aal2'))
-r = await restore(B, { tables: {} }); check('wrong format refused', !r.ok && /Not a Website CRM/.test(r.err), r.err)
+r = await restore(B, { tables: {} }); check('wrong format refused', !r.ok && /Not a CRM backup/.test(r.err), r.err)
 r = await restore(B, { ...backup, tables: { ...exported, leads: [{ business_name: 'No id' }] } }); check('row without id refused', !r.ok && /without an id/.test(r.err), r.err)
 
 // Atomic: a payment pointing at a missing invoice fails the whole restore
@@ -115,7 +115,7 @@ r = await restore(B, backup); check('restore into non-empty database refused', !
 
 // Minimal / older backup: missing columns take DB defaults
 const C = await freshDb(); await C.exec(as(OWNER, 'aal2'))
-r = await restore(C, { format: 'website-crm-backup', version: 1, tables: { leads: [{ id: 'c0000000-0000-0000-0000-000000000001', business_name: 'Minimal Example' }] } })
+r = await restore(C, { format: 'crm-backup', version: 1, tables: { leads: [{ id: 'c0000000-0000-0000-0000-000000000001', business_name: 'Minimal Example' }] } })
 c = (await C.query('select stage, created_at is not null as has_created from leads')).rows[0]
 check('missing columns get database defaults', r.ok && c && c.has_created, JSON.stringify(r.err ?? c))
 

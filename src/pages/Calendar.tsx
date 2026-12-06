@@ -114,10 +114,10 @@ export default function CalendarPage() {
   const setTask = async (t: Task, patch: Partial<Task>, msg: string) => { await m.update('tasks', t.id, patch, msg); setTaskOpen(null) }
 
   const exportIcs = () => {
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Website CRM//EN', 'CALSCALE:GREGORIAN', `X-WR-TIMEZONE:${TZ}`]
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CRM Template//EN', 'CALSCALE:GREGORIAN', `X-WR-TIMEZONE:${TZ}`]
     const since = addDaysStr(t0, -ICS_HISTORY_DAYS)
     for (const e of events.filter((x) => dayOf(x.starts_at) >= since)) {
-      lines.push('BEGIN:VEVENT', `UID:${e.id}@website-crm`, `DTSTAMP:${icsDate(new Date().toISOString())}`)
+      lines.push('BEGIN:VEVENT', `UID:${e.id}@crm-template`, `DTSTAMP:${icsDate(new Date().toISOString())}`)
       if (e.all_day) { const d = dayOf(e.starts_at).replace(/-/g, ''); lines.push(`DTSTART;VALUE=DATE:${d}`) }
       else { lines.push(`DTSTART:${icsDate(e.starts_at)}`, `DTEND:${icsDate(e.ends_at ?? new Date(new Date(e.starts_at).getTime() + 3600000).toISOString())}`) }
       const who = nameOf(e.lead_id, e.client_id)
@@ -128,10 +128,10 @@ export default function CalendarPage() {
       lines.push('END:VEVENT')
     }
     for (const i of items.filter((x) => x.money && x.day >= since)) {
-      lines.push('BEGIN:VEVENT', `UID:${i.key}@website-crm`, `DTSTAMP:${icsDate(new Date().toISOString())}`, `DTSTART;VALUE=DATE:${i.day.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${addDaysStr(i.day, 1).replace(/-/g, '')}`, `SUMMARY:${icsEscape(i.title)}`, `CATEGORIES:${icsEscape(i.kind)}`, 'END:VEVENT')
+      lines.push('BEGIN:VEVENT', `UID:${i.key}@crm-template`, `DTSTAMP:${icsDate(new Date().toISOString())}`, `DTSTART;VALUE=DATE:${i.day.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${addDaysStr(i.day, 1).replace(/-/g, '')}`, `SUMMARY:${icsEscape(i.title)}`, `CATEGORIES:${icsEscape(i.kind)}`, 'END:VEVENT')
     }
     lines.push('END:VCALENDAR')
-    download(new Blob([lines.join('\r\n')], { type: 'text/calendar' }), 'website-crm.ics')
+    download(new Blob([lines.join('\r\n')], { type: 'text/calendar' }), 'crm-calendar.ics')
   }
 
   const overdue = items.filter((i) => i.day < t0 && i.overdue)

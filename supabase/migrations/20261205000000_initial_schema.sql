@@ -1,4 +1,4 @@
--- Website CRM — initial schema
+-- CRM Template — initial schema
 -- Single-owner application. Every business table:
 --   * has owner_id defaulting to auth.uid()
 --   * has RLS enabled with a policy requiring the caller to be THE registered owner (immutable user id in app_owner)

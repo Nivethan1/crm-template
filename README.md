@@ -1,14 +1,18 @@
-# Website CRM — Community Edition
+# CRM Template
 
-![Website CRM dashboard in Demo Mode with fictional sample data](docs/screenshots/dashboard.png)
+![CRM Template dashboard in Demo Mode with fictional sample data](docs/screenshots/dashboard.png)
 
-**Live demo:** [website-crm-community.pages.dev](https://website-crm-community.pages.dev/)
+**Live demo:** [crm-template.pages.dev](https://crm-template.pages.dev/)
 The demo needs no sign-up. All data in it is fictional and stays in your own browser.
 
-A single-owner CRM for freelance web developers and small web studios. It tracks the whole path from a cold lead to a
-paying client and recurring revenue:
+A single-owner CRM template to fork and make your own. It tracks the whole path from a cold lead to a paying client and
+recurring revenue:
 
 lead → pipeline → consultation → pricing → quote → client → invoice → payment → analytics.
+
+It comes set up for a freelance web developer or small web studio: website categories, domains and a site-builder
+prompt. Stages, packages, pricing benchmarks, lead scoring, templates, currency, tax and time zone are all settings,
+so you can adapt it to another service business. Click **Use this template** on GitHub to start your own copy.
 
 Built with React 19, TypeScript, Vite, Tailwind CSS 4 and TanStack Query. Storage is optional: Supabase (Postgres
 with Row Level Security) or Demo Mode in the browser.

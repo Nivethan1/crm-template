@@ -1,5 +1,5 @@
 // Checks a "Full JSON export" file before it is restored. Pure: no I/O.
-export interface BackupFile { format: 'website-crm-backup'; version: number; exported_at?: string; tables: Record<string, unknown[]> }
+export interface BackupFile { format: 'crm-backup'; version: number; exported_at?: string; tables: Record<string, unknown[]> }
 
 const LABELS: Record<string, string> = {
   leads: 'Leads', clients: 'Clients', activities: 'Activity notes', tasks: 'Tasks', events: 'Calendar events',
@@ -20,8 +20,8 @@ export function parseBackup(text: string, tables: readonly string[]): { backup: 
   let j: unknown
   try { j = JSON.parse(text) } catch { throw new Error('This file is not valid JSON.') }
   const b = j as Partial<BackupFile> | null
-  if (!b || b.format !== 'website-crm-backup' || typeof b.tables !== 'object' || b.tables === null || Array.isArray(b.tables)) {
-    throw new Error('Not a Website CRM backup file.')
+  if (!b || b.format !== 'crm-backup' || typeof b.tables !== 'object' || b.tables === null || Array.isArray(b.tables)) {
+    throw new Error('Not a CRM backup file.')
   }
   const counts: Record<string, number> = {}
   for (const t of tables) {
