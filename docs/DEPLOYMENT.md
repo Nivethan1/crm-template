@@ -11,13 +11,13 @@ fictional data in their own browser, and no backend exists to attack or pay for.
 
 ```bash
 npm ci
-npm run build   # with no .env.local present
+npm run build:demo   # with no .env.local present
 ```
 
 Upload `dist/` to your host. For Cloudflare Pages:
 
 - **Git integration**:
-  - build command: `npm run build`
+  - build command: `npm run build:demo`
   - output directory: `dist`
   - environment variables: none
 - **Direct upload**:
@@ -61,4 +61,5 @@ add it to `connect-src`.
 ## Search engines
 
 `index.html` and `public/_headers` both set `noindex, nofollow`, because a real instance holds private business data.
-If you want a public demo to be indexed, remove both for that deployment only.
+`npm run build:demo` builds a public demo that search engines may index: it checks that no Supabase project URL is
+in the bundle, then removes both lines from `dist/` only. Never use it for a real instance.
