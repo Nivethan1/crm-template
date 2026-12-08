@@ -1,6 +1,6 @@
 # CRM Template
 
-![CRM Template dashboard in Demo Mode with fictional sample data](docs/screenshots/dashboard.png)
+![A 20-second tour of the CRM Template demo: dashboard, leads, a lead's score, the sales pipeline and finances, all with fictional sample data](docs/screenshots/demo.gif)
 
 **Live demo:** [crm-template.pages.dev](https://crm-template.pages.dev/)
 The demo needs no sign-up. All data in it is fictional and stays in your own browser.
