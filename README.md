@@ -1,5 +1,7 @@
 # CRM Template
 
+[![CI](https://github.com/Nivethan1/crm-template/actions/workflows/ci.yml/badge.svg)](https://github.com/Nivethan1/crm-template/actions/workflows/ci.yml)
+
 ![A 20-second tour of the CRM Template demo: dashboard, leads, a lead's score, the sales pipeline and finances, all with fictional sample data](docs/screenshots/demo.gif)
 
 **Live demo:** [crm-template.pages.dev](https://crm-template.pages.dev/)
@@ -76,6 +78,8 @@ To keep real data in your own Supabase project instead, see [docs/INSTALLATION.m
 | `npm run build` | Production build into `dist/` |
 | `npm run verify:rls` | Checks the security rules of *your* Supabase project (needs `.env.local`) |
 
+CI runs lint, typecheck, `npm test`, `npm run test:db` and the build on every push and pull request.
+
 ## Security and privacy
 
 - With a backend, every table uses Row Level Security, enforced with FORCE RLS.
@@ -97,6 +101,11 @@ To keep real data in your own Supabase project instead, see [docs/INSTALLATION.m
 - No email sending, calendar sync or bank connection. Those steps stay manual on purpose.
 - Not an accounting or tax system: the finance views are a business tracker.
 - Default prices, packages and benchmarks are fictional placeholders. Set your own before quoting real work.
+
+## Status
+
+Feature-complete for a single owner and maintained. Bug reports and focused improvements are welcome. Each feature
+above is backed by code and tests, and the demo runs the same code with fictional data.
 
 ## Licence
 
