@@ -26,8 +26,22 @@ export interface WonOptions {
 /** Marks a monthly plan that is waiting for the website to go live. */
 export const LAUNCH_NOTE = 'Starts when the website launches.'
 
-/** Lead → client conversion. Idempotent: reuses an existing client for this lead (DB also enforces one client per lead). */
-export async function convertLead(lead: Lead, s: AppSettings, o: WonOptions): Promise<Client> {
+const converting = new Map<string, Promise<Client>>()
+
+/**
+ * Lead → client conversion. Safe to retry: it reuses the client (the DB also enforces one client per lead), the project
+ * (same client and title), the monthly plan (same package, unless cancelled) and the onboarding tasks (dedupe keys).
+ * A second call while one is still running (a double click) waits for the first instead of racing it.
+ */
+export function convertLead(lead: Lead, s: AppSettings, o: WonOptions): Promise<Client> {
+  const running = converting.get(lead.id)
+  if (running) return running
+  const p = convertLeadOnce(lead, s, o).finally(() => converting.delete(lead.id))
+  converting.set(lead.id, p)
+  return p
+}
+
+async function convertLeadOnce(lead: Lead, s: AppSettings, o: WonOptions): Promise<Client> {
   const clients = await db.list('clients')
   let client = clients.find((c) => c.id === lead.client_id || c.lead_id === lead.id)
   if (!client) {
@@ -65,7 +79,7 @@ export async function convertLead(lead: Lead, s: AppSettings, o: WonOptions): Pr
   if (o.packageKey && o.monthlyPrice != null) {
     const services = await db.list('client_services')
     const pkg = s.packages.find((p) => p.key === o.packageKey)
-    if (!services.some((x) => x.client_id === client!.id && x.package_key === o.packageKey && x.status === 'active')) {
+    if (!services.some((x) => x.client_id === client!.id && x.package_key === o.packageKey && x.status !== 'cancelled')) {
       await db.insert('client_services', {
         client_id: client.id, package_key: o.packageKey, name: pkg?.name ?? o.packageKey, inclusions: pkg?.inclusions ?? [],
         monthly_price_cents: o.monthlyPrice, billing_frequency: o.billingFrequency, start_date: o.serviceStart, next_billing_date: o.serviceStart,

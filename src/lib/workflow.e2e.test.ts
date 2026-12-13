@@ -157,4 +157,21 @@ describe('financial edge cases', () => {
     expect(fin.invoiceStatus(inv, pays, '2026-02-01')).toBe('paid')
     expect(fin.balance(inv, pays)).toBe(0)
   })
+  it('accepting a quote is safe to retry: refresh, second click or two clicks at once', async () => {
+    const { db, wf, leads, S, dates } = mod
+    const lead = await db.insert('leads', { ...leads.blankLead('Retry Test Florist'), email: 'retry@example.com', phone: '555-555-0177', stage: 'Quote Sent' }) as Lead
+    // Same options the quote "Accept" button uses: the monthly plan waits (paused) until launch.
+    const opts = { createProject: true, projectTitle: 'Website for Retry Test Florist', agreedPrice: 120000, packageKey: 'essential', monthlyPrice: 4900, billingFrequency: 'monthly' as const, serviceStart: dates.today(), serviceAtLaunch: true, onboardingTasks: true, createInvoice: false }
+    const [a, b] = await Promise.all([wf.convertLead(lead, S, opts), wf.convertLead(lead, S, opts)]) // double click
+    const c = await wf.convertLead({ ...lead, client_id: a.id, stage: 'Closed Won' }, S, opts) // retry after a refresh
+    expect(b.id).toBe(a.id)
+    expect(c.id).toBe(a.id)
+    const mine = <T extends { client_id: string | null }>(rows: T[]) => rows.filter((r) => r.client_id === a.id)
+    expect((await db.list('clients')).filter((x) => x.lead_id === lead.id)).toHaveLength(1)
+    expect(mine(await db.list('projects'))).toHaveLength(1)
+    const services = mine(await db.list('client_services'))
+    expect(services).toHaveLength(1)
+    expect(services[0].status).toBe('paused')
+    expect(mine(await db.list('tasks')).filter((t) => t.dedupe_key?.startsWith('onboard:'))).toHaveLength(5)
+  })
 })
