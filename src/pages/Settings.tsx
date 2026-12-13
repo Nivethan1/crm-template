@@ -161,10 +161,10 @@ export default function Settings() {
       {tab === 'sales' && (
         <div className="space-y-4">
           <Card title="Lead scoring weights (default total 100)">
-            <div className="grid grid-cols-3 gap-3 md:grid-cols-6">
-              {(['website', 'industry', 'reputation', 'contactability', 'value', 'engagement'] as const).map((k) => <Field key={k} label={k}><Input type="number" min="0" max="100" value={s.scoring[k]} onChange={(e) => set('scoring', { ...s.scoring, [k]: Number(e.target.value) })} /></Field>)}
+            <div className="grid grid-cols-3 gap-3 md:grid-cols-7">
+              {(['website', 'industry', 'reputation', 'contactability', 'value', 'engagement', 'response'] as const).map((k) => <Field key={k} label={k}><Input type="number" min="0" max="100" value={s.scoring[k]} onChange={(e) => set('scoring', { ...s.scoring, [k]: Number(e.target.value) })} /></Field>)}
             </div>
-            <p className="mt-1 text-xs text-zinc-500">Total: {(['website', 'industry', 'reputation', 'contactability', 'value', 'engagement'] as const).reduce((a, k) => a + s.scoring[k], 0)}</p>
+            <p className="mt-1 text-xs text-zinc-500">Total: {(['website', 'industry', 'reputation', 'contactability', 'value', 'engagement', 'response'] as const).reduce((a, k) => a + s.scoring[k], 0)}</p>
             <Field label="Target industries (one per line)" className="mt-3"><LinesInput value={s.scoring.target_industries} onChange={(v) => set('scoring', { ...s.scoring, target_industries: v })} /></Field>
           </Card>
           <Card title="Pipeline stages (one per line; keep “Closed Won” and “Closed Lost”)">

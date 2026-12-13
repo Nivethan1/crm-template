@@ -20,7 +20,8 @@ const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? u : /^[a-z][a-z0-9+.-]
 
 export function ScoreBadge({ lead }: { lead: Lead }) {
   const { settings } = useSettings()
-  const s = scoreLead(lead, settings.scoring)
+  const { rows: activities } = useRows('activities')
+  const s = scoreLead(lead, settings.scoring, activities)
   const color = s.total >= 70 ? 'green' : s.total >= 45 ? 'amber' : 'gray'
   return <Badge color={color as any}>{s.total}{s.overridden ? '*' : ''}</Badge>
 }
@@ -234,7 +235,7 @@ export function LeadDetail({ leadId, onClose, initialTab = 'overview', initialMo
   const [note, setNote] = useState('')
   const acts = useMemo(() => activities.filter((a) => a.lead_id === leadId).sort((a, b) => (a.occurred_at < b.occurred_at ? 1 : -1)), [activities, leadId])
   if (!lead) return null
-  const score = scoreLead(lead, settings.scoring)
+  const score = scoreLead(lead, settings.scoring, acts)
   const openTasks = tasks.filter((t) => t.lead_id === lead.id && t.status === 'open').sort((a, b) => ((a.due_date ?? '9') < (b.due_date ?? '9') ? -1 : 1))
   const cons = consultations.filter((c) => c.lead_id === lead.id)
   const qs = quotes.filter((q) => q.lead_id === lead.id)
@@ -303,7 +304,7 @@ export function LeadDetail({ leadId, onClose, initialTab = 'overview', initialMo
                   </div>
                 ))}
               </div>
-              <p className="mt-2 text-[11px] text-zinc-500">Internal prioritization estimate from known information ({score.knownCriteria}/6 criteria known) — not a conversion probability.</p>
+              <p className="mt-2 text-[11px] text-zinc-500">Internal prioritization estimate from known information ({score.knownCriteria}/{score.parts.length} criteria known) — not a conversion probability.</p>
             </Card>
             <div className="flex flex-wrap gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
               {lead.archived_at

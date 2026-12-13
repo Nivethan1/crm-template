@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { toCents, fromCents, computeTotals, applyBasisPoints, type LineItem } from './money'
 import { recommendPrice, identifyCategory, firstYearRevenue, internalCost, findComparables } from './pricing'
 import { DEFAULT_SETTINGS, withDefaults } from './settings'
-import { scoreLead, findDuplicates, norm, mergeLeadFields, blankLead } from './leads'
+import { scoreLead, callResponse, findDuplicates, norm, mergeLeadFields, blankLead } from './leads'
 import { safeCell, guessMapping, rowToLead } from './spreadsheet'
 import { billingDay, addBillingMonths, computeMRR, invoiceStatus, balance, duePeriods, nextNumber, paymentBoard, issueDates, reminderTemplateFor, taxThresholdTracker } from './finance'
 import { buildReaddyPromptWithinLimit, READDY_HARD_LIMIT, parseExternalAI, templateAvailable, renderTemplate, emailVars, buildReaddyPrompt } from './generators'
@@ -130,9 +130,33 @@ describe('lead scoring & duplicates', () => {
   it('scores out of 100 and keeps unknowns unknown', () => {
     const s = scoreLead(lead({ website_condition: 'none', industry: 'Plumbing', phone: '555', email: 'a@b.c', google_rating: 4.6, review_count: 30 }), S.scoring)
     expect(s.max).toBe(100)
-    expect(s.total).toBe(30 + 20 + 15 + 15 + 0 + 0)
+    expect(s.total).toBe(30 + 20 + 10 + 10 + 0 + 0 + 5) // call response is neutral (5/10) before the first call
     const u = scoreLead(lead(), S.scoring)
     expect(u.parts.find((p) => p.label === 'Website condition')!.known).toBe(false)
+  })
+  it('re-weights after each call outcome, not only when the stage moves', () => {
+    const on = '2026-06-30'
+    const call = (outcome: string, day: string, lead_id = 'L1') => ({ kind: 'call' as const, lead_id, outcome, occurred_at: `${day}T15:00:00Z` })
+    const pts = (calls: ReturnType<typeof call>[], extra: Partial<Lead> = {}) =>
+      scoreLead(lead({ id: 'L1', phone: '555', ...extra }), S.scoring, calls, on).parts.find((p) => p.label === 'Call response')!.points
+    expect(pts([])).toBe(5) // not called yet: neutral
+    expect(pts([call('interested', '2026-06-20')])).toBe(10)
+    expect(pts([call('callback', '2026-06-20')])).toBe(8)
+    expect(pts([call('not_interested', '2026-06-20')])).toBe(0)
+    expect(pts([call('not_interested', '2026-02-01')])).toBe(5) // a refusal over 3 months old is neutral again
+    // unanswered calls in a row lower it step by step: 5 → 3 → 2 → 0
+    expect(pts([call('no_answer', '2026-06-28')])).toBe(3)
+    expect(pts([call('no_answer', '2026-06-28'), call('voicemail', '2026-06-25')])).toBe(2)
+    expect(pts([call('no_answer', '2026-06-28'), call('voicemail', '2026-06-25'), call('no_answer', '2026-06-20')])).toBe(0)
+    // ...measured from the last time someone answered
+    expect(pts([call('interested', '2026-06-01'), call('no_answer', '2026-06-28')])).toBe(7)
+    expect(pts([call('no_answer', '2026-06-28'), call('interested', '2026-06-29')])).toBe(10)
+    // an old unanswered streak fades back to neutral, and other leads' calls are ignored
+    expect(pts([call('no_answer', '2026-03-01')])).toBe(5)
+    expect(pts([call('not_interested', '2026-06-20', 'OTHER')])).toBe(5)
+    // do-not-contact always scores 0
+    expect(pts([call('interested', '2026-06-20')], { do_not_contact: true })).toBe(0)
+    expect(callResponse([call('no_answer', '2026-06-28'), call('no_answer', '2026-06-27')], on).note).toBe('2 unanswered calls')
   })
   it('manual override wins', () => {
     expect(scoreLead(lead({ score_override: 77 }), S.scoring).total).toBe(77)

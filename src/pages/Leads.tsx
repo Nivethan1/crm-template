@@ -6,7 +6,7 @@ import { LeadForm } from '@/components/forms'
 import { LeadDetail, ScoreBadge, priorityColor, condLabel } from '@/components/LeadDetail'
 import { ImportDialog } from '@/components/ImportDialog'
 import { useMut, useRows, useSettings } from '@/lib/hooks'
-import { scoreLead, findDuplicates, mergeLeadFields } from '@/lib/leads'
+import { scoreLead, findDuplicates, mergeLeadFields, callsByLead } from '@/lib/leads'
 import { exportRows } from '@/lib/spreadsheet'
 import { WEBSITE_CONDITIONS } from '@/lib/catalog'
 import { formatMoney } from '@/lib/money'
@@ -45,7 +45,9 @@ export default function Leads() {
   const [modal, setModal] = useState<null | 'new' | 'import' | 'cols' | 'dups'>(null)
   const [limit, setLimit] = useState(200)
 
-  const scored = useMemo(() => leads.map((l) => ({ l, score: scoreLead(l, settings.scoring).total })), [leads, settings.scoring])
+  const { rows: acts } = useRows('activities')
+  const calls = useMemo(() => callsByLead(acts), [acts])
+  const scored = useMemo(() => leads.map((l) => ({ l, score: scoreLead(l, settings.scoring, calls.get(l.id)).total })), [leads, settings.scoring, calls])
   const industries = useMemo(() => Array.from(new Set(leads.map((l) => l.industry).filter(Boolean) as string[])).sort(), [leads])
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase(), qd = digits(s), t0 = today()

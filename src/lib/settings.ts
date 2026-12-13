@@ -50,7 +50,7 @@ export interface AppSettings {
   benchmarks: Benchmark[]
   hourly_rate_cents: number
   expected_paid_months: number
-  scoring: { website: number; industry: number; reputation: number; contactability: number; value: number; engagement: number; target_industries: string[] }
+  scoring: { website: number; industry: number; reputation: number; contactability: number; value: number; engagement: number; response: number; target_industries: string[] }
   stages: string[]
   call_scripts: { key: string; name: string; body: string }[]
   email_templates: EmailTemplate[]
@@ -172,7 +172,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   hourly_rate_cents: 6000,
   expected_paid_months: 12,
   scoring: {
-    website: 30, industry: 20, reputation: 15, contactability: 15, value: 10, engagement: 10,
+    website: 30, industry: 20, reputation: 10, contactability: 10, value: 10, engagement: 10, response: 10,
     target_industries: ['automotive', 'accounting', 'cleaning', 'handyman', 'landscaping', 'contractor', 'plumbing', 'electrical', 'restaurant', 'barber', 'professional services', 'retail', 'local services'],
   },
   stages: DEFAULT_STAGES,

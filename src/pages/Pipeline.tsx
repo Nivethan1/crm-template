@@ -9,7 +9,7 @@ import { formatMoney } from '@/lib/money'
 import { fmtDay, today, daysBetween, addDaysStr } from '@/lib/dates'
 import { DEMO_STATUSES } from '@/lib/catalog'
 import { WON_STAGE, LOST_STAGE } from '@/lib/settings'
-import { scoreLead } from '@/lib/leads'
+import { scoreLead, callsByLead } from '@/lib/leads'
 import { stageSinceMap, isStuck, pipelineOrder, relevantQuote } from '@/lib/pipeline'
 import type { Lead, Demo, Quote } from '@/lib/types'
 
@@ -106,7 +106,7 @@ export default function Pipeline() {
     return new Map([...by].map(([k, list]) => [k, relevantQuote(list)]))
   }, [quotes])
   const since = useMemo(() => stageSinceMap(leads, activities), [leads, activities])
-  const order = useMemo(() => { const sc = new Map(leads.map((l) => [l.id, scoreLead(l, settings.scoring).total])); return pipelineOrder(t0, (l) => sc.get(l.id) ?? 0) }, [leads, settings.scoring, t0])
+  const order = useMemo(() => { const calls = callsByLead(activities); const sc = new Map(leads.map((l) => [l.id, scoreLead(l, settings.scoring, calls.get(l.id)).total])); return pipelineOrder(t0, (l) => sc.get(l.id) ?? 0) }, [leads, settings.scoring, t0, activities])
   const isClosed = (s: string) => s === WON_STAGE || s === LOST_STAGE
   // Do-not-contact leads stay visible but don't count toward the open pipeline.
   const openPipeline = active.filter((l) => !isClosed(l.stage) && !l.do_not_contact && !l.client_id)

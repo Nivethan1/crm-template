@@ -9,7 +9,7 @@ import { stageSinceMap, isStuck } from '@/lib/pipeline'
 import { useMfaOn, setupItems } from '@/lib/setup'
 import { paymentBoard, reminderTemplateFor } from '@/lib/finance'
 import { EmailModal } from '@/components/EmailComposer'
-import { scoreLead } from '@/lib/leads'
+import { scoreLead, callsByLead } from '@/lib/leads'
 import { useFinanceSummary } from './Finances'
 import { WON_STAGE, LOST_STAGE } from '@/lib/settings'
 import { MODE } from '@/lib/db'
@@ -64,10 +64,11 @@ export default function Dashboard() {
 
   // Due follow-ups first, then new leads with nothing booked; skip anyone already called today.
   const toCall = useMemo(() => {
+    const calls = callsByLead(acts)
     const calledToday = new Set(acts.filter((a) => a.kind === 'call' && a.lead_id && dayOf(a.occurred_at) === t0).map((a) => a.lead_id))
     return leads.filter((l) => !l.archived_at && !l.do_not_contact && !l.client_id && l.phone && !calledToday.has(l.id)
       && (l.next_follow_up ? l.next_follow_up <= t0 : l.stage === 'New Lead'))
-      .map((l) => ({ l, s: scoreLead(l, settings.scoring).total, due: !!l.next_follow_up })).sort((a, b) => Number(b.due) - Number(a.due) || b.s - a.s).slice(0, 8)
+      .map((l) => ({ l, s: scoreLead(l, settings.scoring, calls.get(l.id)).total, due: !!l.next_follow_up })).sort((a, b) => Number(b.due) - Number(a.due) || b.s - a.s).slice(0, 8)
   }, [leads, acts, settings.scoring, t0])
   const since = useMemo(() => stageSinceMap(leads, acts), [leads, acts])
   const stuck = leads.filter((l) => !l.archived_at && !l.do_not_contact && !l.client_id && l.stage !== WON_STAGE && l.stage !== LOST_STAGE && isStuck(l, since.get(l.id) ?? t0, t0)).length

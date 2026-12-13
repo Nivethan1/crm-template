@@ -22,7 +22,7 @@ with Row Level Security) or Demo Mode in the browser.
 ## Features
 
 - **Leads**: CSV/Excel import with column mapping, duplicate detection (phone, email, website, name), lead scoring
-  with weights you set, consent tracking and do-not-contact flags.
+  with weights you set (re-weighted after every call outcome), consent tracking and do-not-contact flags.
 - **Sales pipeline**: a Kanban board with drag and drop, configurable stages, "stuck lead" detection and closed
   win/loss reasons.
 - **Outreach**: call queue, call outcomes that create the right follow-up tasks, editable call scripts and email
@@ -36,6 +36,8 @@ with Row Level Security) or Demo Mode in the browser.
   PDF export.
   - Internal rates, costs and negotiation ranges never appear on customer documents.
   - Issued invoices are immutable: you void and re-issue instead.
+  - Accepting a quote is safe to retry: a refresh or double click reuses the same client, project, monthly plan,
+    onboarding tasks and invoice instead of creating a second set.
 - **Payments**: partial payments supported. "Paid", "partially paid" and "overdue" are worked out from recorded
   payments, never typed in.
 - **Clients and recurring revenue**: projects with checklists, monthly service packages, domains, recurring invoice

@@ -8,7 +8,7 @@ import { LeadDetail, ScoreBadge, condLabel, TaskList } from '@/components/LeadDe
 import { EmailComposer } from '@/components/EmailComposer'
 import { useRows, useSettings, useLookup } from '@/lib/hooks'
 import { canEmailLead } from '@/lib/automation'
-import { scoreLead } from '@/lib/leads'
+import { scoreLead, callsByLead } from '@/lib/leads'
 import { CALL_OUTCOMES } from '@/lib/catalog'
 import { today, addDaysStr, dayOf, fmtDateTime, fmtDay } from '@/lib/dates'
 import { emailVars, renderTemplate } from '@/lib/generators'
@@ -58,11 +58,12 @@ function CallQueue() {
   const [filter, setFilter] = useState<'due' | 'new' | 'all'>('due')
   const t0 = today()
   const calledToday = new Set(acts.filter((a) => a.kind === 'call' && dayOf(a.occurred_at) === t0).map((a) => a.lead_id))
+  const calls = useMemo(() => callsByLead(acts), [acts])
   const queue = useMemo(() => leads
     .filter((l) => !l.archived_at && !l.do_not_contact && !l.client_id && l.phone && l.stage !== WON_STAGE && l.stage !== LOST_STAGE)
     .filter((l) => filter === 'all' || (filter === 'new' ? l.stage === 'New Lead' : (l.next_follow_up ? l.next_follow_up <= t0 : ['New Lead', 'Contact Attempted', 'Interested'].includes(l.stage))))
-    .map((l) => ({ l, s: scoreLead(l, settings.scoring).total, due: !!l.next_follow_up && l.next_follow_up <= t0, p: l.priority === 'high' ? 2 : l.priority === 'medium' ? 1 : 0 }))
-    .sort((a, b) => Number(calledToday.has(a.l.id)) - Number(calledToday.has(b.l.id)) || Number(b.due) - Number(a.due) || b.p - a.p || b.s - a.s), [leads, settings.scoring, filter, t0, acts.length])
+    .map((l) => ({ l, s: scoreLead(l, settings.scoring, calls.get(l.id)).total, due: !!l.next_follow_up && l.next_follow_up <= t0, p: l.priority === 'high' ? 2 : l.priority === 'medium' ? 1 : 0 }))
+    .sort((a, b) => Number(calledToday.has(a.l.id)) - Number(calledToday.has(b.l.id)) || Number(b.due) - Number(a.due) || b.p - a.p || b.s - a.s), [leads, settings.scoring, filter, t0, calls])
   const lastNote = (id: string) => acts.filter((a) => a.lead_id === id && (a.body || a.subject)).sort((a, b) => (a.occurred_at < b.occurred_at ? 1 : -1))[0]
   const todayCount = acts.filter((a) => a.kind === 'call' && dayOf(a.occurred_at) === t0).length
 
@@ -148,12 +149,13 @@ function EmailTab() {
   const { settings } = useSettings()
   const [sel, setSel] = useState<{ id: string; tpl?: string } | null>(null)
   const t0 = today()
+  const calls = callsByLead(acts)
   const emailed = new Set(acts.filter((a) => a.kind === 'email_sent').map((a) => a.lead_id))
   const ok = (l: Lead) => !l.archived_at && !l.client_id && !!l.email && !l.do_not_contact && !l.unsubscribed && l.stage !== WON_STAGE && l.stage !== LOST_STAGE
   const due = tasks.filter((t) => t.status === 'open' && t.type === 'Email' && t.lead_id && t.due_date && t.due_date <= t0)
     .map((t) => ({ t, l: leads.find((l) => l.id === t.lead_id) })).filter((x): x is { t: Task; l: Lead } => !!x.l && ok(x.l))
   const fresh = leads.filter((l) => ok(l) && !emailed.has(l.id) && ['New Lead', 'Contact Attempted'].includes(l.stage) && !due.some((d) => d.l.id === l.id))
-    .map((l) => ({ l, s: scoreLead(l, settings.scoring).total })).sort((a, b) => Number(!b.l.phone) - Number(!a.l.phone) || b.s - a.s) // leads you can't call come first.slice(0, 30)
+    .map((l) => ({ l, s: scoreLead(l, settings.scoring, calls.get(l.id)).total })).sort((a, b) => Number(!b.l.phone) - Number(!a.l.phone) || b.s - a.s) // leads you can't call come first.slice(0, 30)
   const row = (l: Lead, label: ReactNode, tpl?: string) => (
     <li key={l.id + (tpl ?? '')} className="flex items-center gap-2 py-1.5 text-sm">
       <span className="min-w-0 flex-1 truncate">{l.business_name} <span className="text-xs text-zinc-500">{label}</span></span>

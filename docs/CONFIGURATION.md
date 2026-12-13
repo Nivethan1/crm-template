@@ -37,6 +37,36 @@ back to USD / `en-US`.
 The defaults are neutral and **fictional**: USD, `en-US`, UTC, tax off, and example package and benchmark prices.
 They are placeholders, not pricing advice. Replace them with your own before you send a real quote.
 
+### Lead scoring
+
+Each lead gets a score out of 100 (with the default weights) that ranks who to contact first. It is a prioritization
+estimate, not a conversion probability. The score is not stored: it is recalculated from the lead and its logged calls
+every time it is shown. Missing information scores 0 and is labelled unknown.
+
+| Part | Default weight | Points come from |
+|---|---|---|
+| Website condition | 30 | No website scores highest, a good website lowest |
+| Industry suitability | 20 | Full if the industry is in your target list, half otherwise |
+| Activity & reputation | 10 | Google review count and rating |
+| Contactability | 10 | Phone and email on file; 0 if do-not-contact or unsubscribed |
+| Potential contract value | 10 | Estimated build price plus 12 months of the monthly fee |
+| Previous engagement | 10 | Pipeline stage (Contacted is half, Interested and later is full) |
+| Call response | 10 | The logged call history (below) |
+
+**Call response** is re-weighted after every call you log:
+
+- Not called yet is neutral (half points).
+- The last call where someone answered sets the level: interested, consultation or meeting booked is full; callback
+  requested 80%; spoke to the decision-maker 70%; receptionist or decision-maker unavailable 60%; not interested,
+  wrong number or do-not-contact 0.
+- Each unanswered call (no answer or voicemail) since then lowers it by a third, so three in a row take it to 0.
+- Old results fade back to neutral: an unanswered streak after 60 days, a "not interested" after 90 days (the
+  3-month check-back).
+
+You can change every weight under Settings → Sales & scoring (set Call response to 0 to turn it off), and you can
+override a lead's score by hand. If you saved custom weights before Call response existed, it is added with its
+default of 10, so check that the total still adds up to what you want.
+
 ### Pricing rules
 
 Development pricing is negotiated per project. The pricing engine (`src/lib/pricing.ts`):
